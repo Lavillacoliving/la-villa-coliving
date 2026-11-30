@@ -15,6 +15,16 @@ const HERO_COMMUNES = {
 };
 
 /**
+ * Accroche du haut de page (brief « Accueil : une accroche au-dessus du titre » du 30/11/2026, V1, V2, V5) : une phrase de
+ * La Villa mise entre guillemets, attribuée à personne (ni prénom, ni balisage de citation ou d'avis). Une phrase par ligne,
+ * chacune dans un seul nœud texte ; guillemets français avec espaces fines insécables (U+202F), guillemets anglais courbes.
+ */
+const HERO_HOOK = {
+  fr: ["\u00AB\u202FOn vient pour la piscine.", "On reste pour les amis.\u202F\u00BB"],
+  en: ["\u201CCome for the pool.", "Stay for the friends.\u201D"],
+} as const;
+
+/**
  * `sizes` de la photo du haut de page. Le préchargement (scripts/inject-prerendered.mjs) recopie ces mêmes `srcset`/`sizes`
  * depuis le HTML prérendu : le navigateur ne télécharge qu'UNE fois la photo (point 6b de Jérôme, 27/11/2026).
  */
@@ -31,6 +41,11 @@ const HERO_SIZES = "(min-width: 1280px) 626px, (min-width: 1024px) 50vw, calc(10
  * H1 et l'introduction (grille à zones, une seule <img> : pas de double téléchargement). Textes, liens et événements
  * inchangés ; plus aucune animation dans le haut de page (§0.9 : flèche de défilement retirée, point de disponibilité fixe —
  * décision de Jérôme du 27/11). La classe `pt-24` reste : src/index.css compense le bandeau d'offre sur cette section.
+ *
+ * (Brief « Accueil : une accroche au-dessus du titre » du 30/11/2026) Une accroche entre la pastille et le H1, dans un <p> ;
+ * le H1 garde son texte et devient le sous-titre à l'œil ; le chapeau garde son texte, la phrase du prix sur sa ligne ; sous
+ * 768 px, les deux boutons passent avant le chapeau à l'écran (l'ordre du HTML ne change pas). <title>, méta description,
+ * données structurées et événements inchangés.
  */
 export function HeroV7() {
   const { language } = useLanguage();
@@ -60,8 +75,15 @@ export function HeroV7() {
           </span>
         </div>
 
-        {/* H1 — texte inchangé (arrêté le 09/10/2026) ; la seconde phrase en italique, couleur d'accent, sur sa ligne (D13). */}
-        <h1 className="lvc-hero-title lvc-display text-[38px] leading-[1.05] md:text-[48px] lg:text-[58px] text-lvc-ink">
+        {/* Accroche (30/11/2026) — un <p>, pas un titre ni une citation : tailles et écarts dans src/index.css (.lvc-hero-hook). */}
+        <p className="lvc-hero-hook lvc-display text-lvc-ink">
+          <span className="block whitespace-nowrap">{HERO_HOOK[L][0]}</span>
+          <span className="block whitespace-nowrap">{HERO_HOOK[L][1]}</span>
+        </p>
+
+        {/* H1 — texte inchangé (arrêté le 09/10/2026) ; la seconde phrase en italique, couleur d'accent, sur sa ligne (D13).
+            (30/11/2026) Il passe sous l'accroche et devient le sous-titre à l'œil : 22 px, 28 px dès 768 px ; seul H1 de la page. */}
+        <h1 className="lvc-hero-title lvc-display text-[22px] leading-[1.22] md:text-[28px] text-lvc-ink">
           {language === "en" ? (
             <>
               3 houses, 7 to 12 residents.
@@ -97,16 +119,24 @@ export function HeroV7() {
         <div className="lvc-hero-body">
           {/* Description — texte arrêté par Jérôme le 09/10/2026 (Lot L1, D1 complet) : la marque, les 3 communes,
               « côté France », le trajet qualifié (STATS_DISPLAY.distance, jamais « du centre »), « sans frais de
-              dossier » ; pas de temps de train ici (il vit dans la fiche entité). Une seule chaîne = un seul nœud texte. */}
-          <p className="text-base md:text-lg text-lvc-text max-w-[560px] leading-relaxed">
+              dossier » ; pas de temps de train ici (il vit dans la fiche entité). Une phrase = un seul nœud texte.
+              (30/11/2026, V3) La phrase du prix passe sur sa propre ligne, 6 px plus bas ; le texte ne change pas : l'espace
+              entre les deux phrases reste en fin de première chaîne (textContent identique). (V4) Sous 768 px, le chapeau
+              s'affiche après les deux boutons (`order`, .lvc-hero-body dans src/index.css) ; l'ordre du HTML ne change pas. */}
+          <p className="lvc-hero-lead text-base md:text-lg text-lvc-text max-w-[560px] leading-relaxed">
             {language === "en"
-              ? `Your private room at La Villa Coliving: ${STATS.totalHouses} houses with pool, sauna and gym in ${HERO_COMMUNES.en}, on the French side, ${STATS_DISPLAY.en.distance}. From ${PRICE_FROM_CHF_EN}/month, all inclusive, no application fee.`
-              : `Ta chambre privée chez La Villa Coliving : ${STATS.totalHouses} maisons avec piscine, sauna et salle de sport à ${HERO_COMMUNES.fr}, côté France, à ${STATS_DISPLAY.fr.distance}. Dès ${PRICE_FROM_CHF_FR}/mois tout inclus, sans frais de dossier.`}
+              ? `Your private room at La Villa Coliving: ${STATS.totalHouses} houses with pool, sauna and gym in ${HERO_COMMUNES.en}, on the French side, ${STATS_DISPLAY.en.distance}. `
+              : `Ta chambre privée chez La Villa Coliving : ${STATS.totalHouses} maisons avec piscine, sauna et salle de sport à ${HERO_COMMUNES.fr}, côté France, à ${STATS_DISPLAY.fr.distance}. `}
+            <span className="block mt-1.5">
+              {language === "en"
+                ? `From ${PRICE_FROM_CHF_EN}/month, all inclusive, no application fee.`
+                : `Dès ${PRICE_FROM_CHF_FR}/mois tout inclus, sans frais de dossier.`}
+            </span>
           </p>
 
           {/* CTAs — « Découvrir nos 3 maisons » reste la porte principale (31 % des arrivants de l'accueil vont sur /nos-maisons,
               GA4 27/10 → 23/11) ; le second bouton propose la visite (décision du 24/11/2026, rapport § 4.7). */}
-          <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <div className="lvc-hero-ctas mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-3">
             <LocalizedLink
               to="/nos-maisons"
               onClick={() => track("hero_houses", "/nos-maisons")}
