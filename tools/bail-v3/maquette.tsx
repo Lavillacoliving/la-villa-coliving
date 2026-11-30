@@ -30,5 +30,5 @@ for (const [key, input] of Object.entries(CASES)) {
   await renderToFile(<BailV3PDF doc={doc} logoSrc={logo} notice={{ title: NOTICE_TITLE, source: NOTICE_SOURCE, sections: NOTICE_INFORMATION_2023 }} />, file);
   const p = doc.pricing;
   console.log(`${key}: HC ${p.hc} € (cible ${p.hcTarget}, plafond ${p.cap ?? "—"}${p.capped ? ", plafonné" : ""}) · total ${p.total} € · dépôt ${p.deposit} € · frais ${p.fees} €` +
-    (p.prorataDays ? ` · prorata ${p.prorataDays}/30 = ${p.prorataTotal} €` : "") + ` → ${file}`);
+    (p.prorataDays ? ` · prorata ${p.prorataDays}/${p.prorataMonthDays} = ${p.prorataTotal} €` : "") + ` → ${file}`);
 }

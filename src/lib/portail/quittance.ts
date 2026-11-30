@@ -52,7 +52,9 @@ export interface QuittanceSplit {
  * Fiche avec les montants du bail : dans les proportions du bail (loyer hors charges / forfait). La même règle couvre le mois complet, le
  * prorata d'entrée ou de sortie, la remise du premier mois (consentie « sur le loyer et le forfait ») et les mois
  * d'avant ou d'après une révision annuelle (loyer et forfait sont révisés ensemble). Pour le mois d'entrée, quand la
- * somme reçue est exactement le prorata en trentièmes du bail, la quittance reprend ses deux montants au centime.
+ * somme reçue est exactement le prorata du bail, la quittance reprend ses deux montants au centime : en jours réels,
+ * jour d'entrée compris (règle du 30/11/2026, src/lib/bailV3/pricing.ts), sinon en trentièmes (baux v3 établis du 14 au
+ * 30/11/2026, qui restent tels qu'ils ont été signés).
  * Fiche sans ces montants : calcul d'origine — charges de la fiche maison, loyer = reçu − charges (jamais négatif).
  */
 export function quittanceSplit(o: { received: number; month: string; fiche: QuittanceFiche; propertyCharges: number }): QuittanceSplit {
@@ -66,12 +68,18 @@ export function quittanceSplit(o: { received: number; month: string; fiche: Quit
   let charges = r2(received * forfait / (hc + forfait));
   const moveIn = o.fiche.move_in_date || "";
   if (moveIn.slice(0, 7) === o.month) {
-    const day = Number(moveIn.slice(8, 10));
-    if (day > 1) {
-      const days = 30 - day + 1;
-      const prorataHc = r2(hc * days / 30);
-      const prorataForfait = r2(forfait * days / 30);
-      if (Math.abs(received - (prorataHc + prorataForfait)) <= 0.011) charges = prorataForfait;
+    const [y, m, day] = moveIn.slice(0, 10).split("-").map(Number);
+    if (y && m && day > 1) {
+      // Jours réels : même calcul que le bail (total d'abord, forfait proratisé, le loyer est le reste).
+      const monthDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const days = monthDays - day + 1;
+      const forfaitReal = r2(forfait * days / monthDays);
+      // Trentièmes : baux v3 du 14 au 30/11/2026.
+      const days30 = 30 - day + 1;
+      const hc30 = r2(hc * days30 / 30);
+      const forfait30 = r2(forfait * days30 / 30);
+      if (days > 0 && Math.abs(received - r2((hc + forfait) * days / monthDays)) <= 0.011) charges = forfaitReal;
+      else if (days30 > 0 && Math.abs(received - (hc30 + forfait30)) <= 0.011) charges = forfait30;
     }
   }
   return { rent: r2(received - charges), charges, basis: "bail" };

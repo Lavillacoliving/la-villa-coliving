@@ -21,13 +21,16 @@ test('La Villa 2 : plafond de relocation inférieur à la cible → loyer plafon
   assert.equal(p.exposedPremium, 0);
 });
 
-test('Le Lodge 1 : plafond supérieur à la cible → loyer cible, prorata en trentièmes', () => {
+test('Le Lodge 1 : plafond supérieur à la cible → loyer cible, prorata en jours réels', () => {
   const p = computePricing({ ...base, forfait: 336, prevHc: 1221, startIso: '2026-12-10', surfaceM2: 18 });
   assert.equal(p.cap, 1240);
   assert.equal(p.capped, false);
   assert.equal(p.hc, 1194);
-  assert.equal(p.prorataDays, 21);
-  assert.equal(p.prorataTotal, 1071);   // (1 194 + 336) × 21 / 30
+  assert.equal(p.prorataDays, 22);          // du 10 au 31 décembre, jour d'entrée compris
+  assert.equal(p.prorataMonthDays, 31);
+  assert.equal(p.prorataTotal, 1085.81);    // (1 194 + 336) × 22 / 31
+  assert.equal(p.prorataForfait, 238.45);   // 336 × 22 / 31
+  assert.equal(p.prorataHc, 847.36);        // le reste : les deux lignes font le total
   assert.equal(p.fees, 234);
 });
 
@@ -38,7 +41,8 @@ test('dérogation : loyer cible appliqué, prime exposée calculée', () => {
   assert.equal(p.hc, 1174);
   assert.equal(p.exposedPremium, 105);
   assert.equal(p.total, 1530);
-  assert.equal(p.prorataDays, 16);
+  assert.equal(p.prorataDays, 17);      // du 15 au 31 décembre
+  assert.equal(p.prorataMonthDays, 31);
 });
 
 test('exceptions : première location, vacance > 18 mois, exception légale → pas de plafond', () => {

@@ -1,7 +1,11 @@
 /**
  * Calculs purs du bail v3 (décisions du 26/10/2026) : loyer hors charges cible = palier − forfait ; plafond de relocation
  * en zone tendue = dernier loyer HC × (1 + IRL) sauf exception ; HC retenu = min(cible, plafond) sauf dérogation motivée ;
- * dépôt = 2 × HC ; frais de dossier et d'état des lieux = surface × (10 + 3) € ; prorata du mois d'entrée en trentièmes.
+ * dépôt = 2 × HC ; frais de dossier et d'état des lieux = surface × (10 + 3) €.
+ * Prorata du mois d'entrée (demande de Jérôme du 30/11/2026) : en jours réels — du jour d'entrée COMPRIS au dernier jour
+ * du mois, sur le nombre de jours de ce mois (entrée le 25 décembre : 7 jours sur 31). C'est la règle de « Suivi Loyers »
+ * (loyer attendu du mois d'entrée) et des baux v2. Du 14 au 30/11/2026 le bail v3 comptait en trentièmes (30 − jour + 1,
+ * sur 30) : un jour de moins que le calendrier pour un mois de 31 jours, et un autre montant que « Suivi Loyers ».
  */
 import type { RelocationException } from "./types";
 
@@ -35,7 +39,8 @@ export interface Pricing {
   feeDossier: number;
   feeEdl: number;
   fees: number;
-  prorataDays: number | null; // trentièmes du mois d'entrée (NULL si entrée le 1er)
+  prorataDays: number | null;      // jours dus le mois d'entrée, jour d'entrée compris (NULL si entrée le 1er)
+  prorataMonthDays: number | null; // nombre de jours du mois d'entrée, 28 à 31 (NULL si entrée le 1er)
   prorataHc: number;
   prorataForfait: number;
   prorataTotal: number;
@@ -52,6 +57,18 @@ export function monthsBetween(aIso: string, bIso: string): number {
   return (by - ay) * 12 + (bm - am);
 }
 
+/**
+ * Prorata du mois d'entrée en jours réels : du jour d'entrée (compris) au dernier jour du mois, sur le nombre de jours
+ * du mois. Entrée le 1er, ou date illisible : pas de prorata (null). Pure.
+ */
+export function entryProrata(startIso: string): { days: number; monthDays: number } | null {
+  const [y, m, d] = (startIso || "").slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d || d <= 1 || m > 12) return null;
+  const monthDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  if (d > monthDays) return null;
+  return { days: monthDays - d + 1, monthDays };
+}
+
 export function computePricing(i: PricingInput): Pricing {
   const hcTarget = i.totalCc - i.forfait;
   const vacancyOk = !i.prevDepartureIso || monthsBetween(i.prevDepartureIso, i.startIso) < 18;
@@ -64,14 +81,16 @@ export function computePricing(i: PricingInput): Pricing {
   const deposit = (i.depositMonths ?? 2) * hc;
   const feeDossier = r2(i.surfaceM2 * (i.feeDossierM2 ?? 10));
   const feeEdl = r2(i.surfaceM2 * (i.feeEdlM2 ?? 3));
-  const day = Number(i.startIso.slice(8, 10));
-  const prorataDays = day > 1 ? 30 - day + 1 : null;
-  const prorataHc = prorataDays ? r2(hc * prorataDays / 30) : 0;
-  const prorataForfait = prorataDays ? r2(i.forfait * prorataDays / 30) : 0;
+  // Le total fait foi : c'est exactement le loyer attendu par « Suivi Loyers » (loyer × jours / jours du mois, au centime).
+  // Le forfait est proratisé de la même façon ; le loyer hors charges est le reste, pour que les deux lignes fassent le total.
+  const pro = entryProrata(i.startIso);
+  const prorataTotal = pro ? r2(total * pro.days / pro.monthDays) : 0;
+  const prorataForfait = pro ? r2(i.forfait * pro.days / pro.monthDays) : 0;
+  const prorataHc = pro ? r2(prorataTotal - prorataForfait) : 0;
   return {
     hcTarget, cap, capApplies, capped, hc, total, exposedPremium, deposit,
     feeDossier, feeEdl, fees: r0(feeDossier + feeEdl),
-    prorataDays, prorataHc, prorataForfait, prorataTotal: r2(prorataHc + prorataForfait),
+    prorataDays: pro ? pro.days : null, prorataMonthDays: pro ? pro.monthDays : null, prorataHc, prorataForfait, prorataTotal,
     chfHc: r0(hc * i.eurChf), chfTotal: r0(total * i.eurChf),
   };
 }

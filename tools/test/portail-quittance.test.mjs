@@ -38,12 +38,29 @@ test('bail v3, mois complet : la quittance reprend le loyer hors charges et le f
   assert.deepEqual(quittanceSplit({ received: 1530, month: '2027-01', fiche: v3, propertyCharges: 360 }), { rent: 1186, charges: 344, basis: 'bail' });
 });
 
-test('bail v3, mois d’entrée : le prorata en trentièmes du bail, au centime', () => {
+test('bail v3, mois d’entrée : le prorata du bail en jours réels, jour d’entrée compris, au centime', () => {
+  // entrée le 10 décembre : 22 jours sur 31 → 1 530 × 22/31 = 1 085,81 ; forfait 344 × 22/31 = 244,13 ; loyer = le reste
+  assert.deepEqual(quittanceSplit({ received: 1085.81, month: '2026-12', fiche: v3, propertyCharges: 360 }), { rent: 841.68, charges: 244.13, basis: 'bail' });
+  // entrée le 15 décembre d'une chambre à 1 194 + 336 : 17 jours sur 31 → 839,03 = 654,77 + 184,26
+  const lodge = { rent_eur: 1194, charges_forfait_eur: 336, move_in_date: '2026-12-15' };
+  assert.deepEqual(quittanceSplit({ received: 839.03, month: '2026-12', fiche: lodge, propertyCharges: 420 }), { rent: 654.77, charges: 184.26, basis: 'bail' });
+  // entrée le 25 décembre (Le Lodge 5, bail du 30/11/2026) : 7 jours sur 31 → 345,48 = 269,61 + 75,87
+  const lodge5 = { rent_eur: 1194, charges_forfait_eur: 336, move_in_date: '2026-12-25' };
+  assert.deepEqual(quittanceSplit({ received: 345.48, month: '2026-12', fiche: lodge5, propertyCharges: 420 }), { rent: 269.61, charges: 75.87, basis: 'bail' });
+});
+
+test('bail v3 établi du 14 au 30/11/2026 : son prorata en trentièmes reste reconnu, au centime', () => {
   // entrée le 10 : 21/30 → loyer 830,20 + forfait 240,80 = 1 071,00
   assert.deepEqual(quittanceSplit({ received: 1071, month: '2026-12', fiche: v3, propertyCharges: 360 }), { rent: 830.2, charges: 240.8, basis: 'bail' });
   // entrée le 15 d'une chambre à 1 194 + 336 : 16/30 → 636,80 + 179,20
   const lodge = { rent_eur: 1194, charges_forfait_eur: 336, move_in_date: '2026-12-15' };
   assert.deepEqual(quittanceSplit({ received: 816, month: '2026-12', fiche: lodge, propertyCharges: 420 }), { rent: 636.8, charges: 179.2, basis: 'bail' });
+  // bail signé, entrée le 19 décembre, 1 174 + 356 : 12/30 → 469,60 + 142,40 = 612,00
+  const loft = { rent_eur: 1174, charges_forfait_eur: 356, move_in_date: '2026-12-19' };
+  assert.deepEqual(quittanceSplit({ received: 612, month: '2026-12', fiche: loft, propertyCharges: 420 }), { rent: 469.6, charges: 142.4, basis: 'bail' });
+  // mois de 30 jours : les deux règles donnent le même montant (entrée le 16 novembre, 1 126 + 344 : 15/30 → 735,00)
+  const villa8 = { rent_eur: 1126, charges_forfait_eur: 344, move_in_date: '2026-11-16' };
+  assert.deepEqual(quittanceSplit({ received: 735, month: '2026-11', fiche: villa8, propertyCharges: 360 }), { rent: 563, charges: 172, basis: 'bail' });
 });
 
 test('bail v3, remise du premier mois et mois révisés : mêmes proportions que le bail', () => {
