@@ -10,6 +10,7 @@ export interface EntityRow {
   id: string;
   code: string;
   name: string;
+  /** Numéro du compte (rapprochement bancaire) — pas le nom du titulaire : voir accountHolder(), buildInput.ts. */
   bank_account: string | null;
   iban: string | null;
   bic: string | null;

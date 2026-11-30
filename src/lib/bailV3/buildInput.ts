@@ -84,6 +84,18 @@ export interface EntityOptions {
   domicile?: string | null;
 }
 
+/**
+ * Titulaire du compte imprimé au bail (« Coordonnées bancaires du Bailleur ») : le Bailleur tel que le bail le nomme —
+ * la personne morale (« SCI Sleep In ») ou, pour une indivision, ses indivisaires (« X et Y »), comme à l'article des
+ * parties. Jamais `entities.bank_account` : c'est le NUMÉRO du compte (il sert au rapprochement bancaire), et il s'est
+ * imprimé à la place du nom du 14 au 30/11/2026.
+ */
+export function accountHolder(e: Pick<EntityRow, "legal_form" | "legal_name" | "name">, signatories: Signatory[]): string {
+  const names = signatories.map((s) => (s.name || "").trim()).filter(Boolean);
+  if ((e.legal_form || "autre") === "indivision" && names.length) return names.join(" et ");
+  return e.legal_name || e.name;
+}
+
 export function entityToLease(e: EntityRow, legal: EntityLegalRow | null, opts: EntityOptions = {}): LeaseV3Entity {
   const signatories: Signatory[] = (legal?.signatories || []).slice().sort((a, b) => a.order - b.order);
   const legalForm = e.legal_form || "autre";
@@ -98,7 +110,7 @@ export function entityToLease(e: EntityRow, legal: EntityLegalRow | null, opts: 
     signatories: signatories.length ? signatories : [{ name: "[signataire]", quality: legalForm === "sci" ? "gérant" : "indivisaire", order: 1 }],
     signatory_index: opts.signatoryIndex ?? Math.max(0, signatories.findIndex((s) => s.default)),
     sole_signatory: legalForm === "indivision" ? (opts.soleSignatory ?? undefined) : undefined,
-    account_holder: e.bank_account || e.legal_name || e.name,
+    account_holder: accountHolder(e, signatories),
     bank: "Banque Palatine",
     iban: e.iban || "[IBAN]",
     bic: e.bic || "[BIC]",

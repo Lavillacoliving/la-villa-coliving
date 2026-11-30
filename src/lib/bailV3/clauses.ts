@@ -241,7 +241,7 @@ export function buildLeaseV3(input: LeaseV3Input): LeaseDoc {
 
   art("effet", "PRISE D'EFFET ET REMISE DES CLÉS", [
     { t: "p", text: pr.prorataDays
-      ? `La location prend effet le ${fDate(k.start)}. Le loyer et le forfait de charges du mois d'entrée sont dus au prorata, calculé en trentièmes (${pr.prorataDays}/30) : loyer **${fEUR(pr.prorataHc)}**, forfait **${fEUR(pr.prorataForfait)}**, soit **${fEUR(pr.prorataTotal)}**. Les échéances suivantes sont mensuelles, du premier au dernier jour de chaque mois.`
+      ? `La location prend effet le ${fDate(k.start)}. Le loyer et le forfait de charges du mois d'entrée sont dus au prorata, calculé en jours réels, jour d'entrée compris (${pr.prorataDays} jour${pr.prorataDays > 1 ? "s" : ""} sur ${pr.prorataMonthDays}) : loyer **${fEUR(pr.prorataHc)}**, forfait **${fEUR(pr.prorataForfait)}**, soit **${fEUR(pr.prorataTotal)}**. Les échéances suivantes sont mensuelles, du premier au dernier jour de chaque mois.`
       : `La location prend effet le ${fDate(k.start)}, premier jour du mois : aucun prorata n'est dû. Les échéances sont mensuelles, du premier au dernier jour de chaque mois.` },
     { t: "p", text: `Les clés et badges sont remis lors de l'état des lieux d'entrée contradictoire (article ${N("edl")}).` },
   ], { keepTogether: true });

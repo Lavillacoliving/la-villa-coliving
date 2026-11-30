@@ -448,7 +448,7 @@ export default function DashboardNouveauBailV3Page() {
             <div style={{ background: '#f9f7f4', border: '1px solid #e5decf', borderRadius: 6, padding: '10px 12px', fontSize: '13px', lineHeight: 1.7 }}>
               <strong>Loyer hors charges retenu : {fEUR(pricing.hc)}</strong> · forfait {fEUR(forfait)} · <strong>total {fEUR(pricing.total)}</strong> par mois<br />
               Dépôt {fEUR(pricing.deposit)}{installments > 1 ? ` en ${installments} fois` : ''} · frais de dossier et d'état des lieux {fEUR(pricing.fees)} (offerts à 3 mois)
-              {pricing.prorataDays ? <><br />Prorata d'entrée {pricing.prorataDays}/30 : {fEUR(pricing.prorataTotal)}</> : null}
+              {pricing.prorataDays ? <><br />Prorata d'entrée {pricing.prorataDays} jour{pricing.prorataDays > 1 ? 's' : ''} sur {pricing.prorataMonthDays} (jour d'entrée compris) : {fEUR(pricing.prorataTotal)}</> : null}
               {discount > 0 && <><br />Remise {fEUR(discount)} sur le premier mois complet → {fEUR(pricing.total - discount)}</>}
             </div>
           </>
