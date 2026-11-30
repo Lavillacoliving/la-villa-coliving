@@ -1012,7 +1012,7 @@ export const RESPONSIVE_IMAGES: Record<string, { original: number; widths: numbe
     "reencoded": false
   },
   "/images/accueil/hero-la-villa.webp": {
-    "original": 1600,
+    "original": 1448,
     "widths": [
       480,
       960
@@ -1088,14 +1088,14 @@ export const RESPONSIVE_IMAGES: Record<string, { original: number; widths: numbe
     "reencoded": false
   },
   "/images/accueil/vie-soiree-pizza.webp": {
-    "original": 939,
+    "original": 960,
     "widths": [
       480
     ],
     "reencoded": false
   },
   "/images/accueil/vie-tartiflette.webp": {
-    "original": 960,
+    "original": 942,
     "widths": [
       480
     ],

@@ -13,6 +13,11 @@
  * - Les variantes -w480/-w960 et le manifeste src/data/responsiveImages.ts sont produits ensuite par
  *   scripts/optimize-images.mjs (une seule chaîne pour toutes les images du site).
  *
+ * - `replaced` : photo remplacée depuis par une version retouchée qui n'est pas dans le dossier PHOTOS (30/11/2026 : n° 1, 9,
+ *   soirée pizza, tartiflette). Le script la saute : le relancer ne remet jamais l'ancienne version en ligne. Les versions
+ *   retouchées ont suivi la même chaîne (orientation, même `crop`, jamais d'agrandissement, sRGB, aucune métadonnée) ; le haut
+ *   de page en 1448 × 1086 (4:3, sans recadrage), qualité 35 (budget du §4 : ≤ 200 Ko).
+ *
  * Usage : LVC_PHOTOS_DIR="/chemin/vers/PHOTOS" node scripts/import-home-photos.mjs
  */
 import sharp from 'sharp';
@@ -28,10 +33,10 @@ if (!PHOTOS) {
   process.exit(1);
 }
 
-/** @type {{ src: string; out: string; max: number; quality: number; crop?: { ratio: number; x: number; y: number } }[]} */
+/** @type {{ src: string; out: string; max: number; quality: number; crop?: { ratio: number; x: number; y: number }; replaced?: string }[]} */
 export const HOME_PHOTOS = [
   // n° 1 — haut de page (photo remise par Jérôme le 27/11 : recadrage 16:9 de LA VILLA/EXTERIEURS/IMG_6681.jpeg).
-  { src: 'REFONTE SITE/hero-villa-coliving.jpg', out: '/images/accueil/hero-la-villa.webp', max: 1600, quality: 30 },
+  { src: 'REFONTE SITE/hero-villa-coliving.jpg', out: '/images/accueil/hero-la-villa.webp', max: 1600, quality: 30, replaced: '2026-11-30' },
   // n° 2 à 4 — cartes maisons, cadre 3:2.
   { src: 'REFONTE SITE/2. Carte La Villa.jpeg', out: '/images/accueil/carte-la-villa.webp', max: 960, quality: 80, crop: { ratio: 3 / 2, x: 0.5, y: 0.5 } },
   { src: 'REFONTE SITE/3. Carte Le Loft.jpg', out: '/images/accueil/carte-le-loft.webp', max: 960, quality: 72, crop: { ratio: 3 / 2, x: 0.5, y: 0.6 } },
@@ -43,11 +48,11 @@ export const HOME_PHOTOS = [
   // n° 8 — bande « Ce qui ne se vit qu'ici » (cadre large sur ordinateur, 16:10 env. sur mobile : pas de recadrage).
   { src: "REFONTE SITE/8. ce qui ne se vit qu'ici .jpg", out: '/images/accueil/bande-sauna-air-hockey-lodge.webp', max: 1600, quality: 70 },
   // n° 9 — section Avis, cadre carré.
-  { src: 'Communauté/IMG_9620.jpg', out: '/images/accueil/avis-diner-piscine-la-villa.webp', max: 960, quality: 74, crop: { ratio: 1, x: 0.55, y: 0.62 } },
+  { src: 'Communauté/IMG_9620.jpg', out: '/images/accueil/avis-diner-piscine-la-villa.webp', max: 960, quality: 74, crop: { ratio: 1, x: 0.55, y: 0.62 }, replaced: '2026-11-30' },
   // n° 10 à 15 — rangée de vie, cadre 3:2.
   { src: 'REFONTE SITE/Cours de Yoga.jpeg', out: '/images/accueil/vie-yoga-la-villa.webp', max: 960, quality: 70, crop: { ratio: 3 / 2, x: 0.5, y: 0.78 } },
-  { src: 'Communauté/IMG_9645.jpg', out: '/images/accueil/vie-soiree-pizza.webp', max: 960, quality: 72, crop: { ratio: 3 / 2, x: 0.5, y: 0.4 } },
-  { src: 'Communauté/IMG_9615.jpg', out: '/images/accueil/vie-tartiflette.webp', max: 960, quality: 72, crop: { ratio: 3 / 2, x: 0.5, y: 0.6 } },
+  { src: 'Communauté/IMG_9645.jpg', out: '/images/accueil/vie-soiree-pizza.webp', max: 960, quality: 72, crop: { ratio: 3 / 2, x: 0.5, y: 0.4 }, replaced: '2026-11-30' },
+  { src: 'Communauté/IMG_9615.jpg', out: '/images/accueil/vie-tartiflette.webp', max: 960, quality: 72, crop: { ratio: 3 / 2, x: 0.5, y: 0.6 }, replaced: '2026-11-30' },
   { src: 'Communauté/IMG_9646.jpg', out: '/images/accueil/vie-halloween-loft.webp', max: 960, quality: 72, crop: { ratio: 3 / 2, x: 0.5, y: 0.62 } },
   { src: 'Communauté/IMG_9618.jpg', out: '/images/accueil/vie-barbecue.webp', max: 960, quality: 72, crop: { ratio: 3 / 2, x: 0.5, y: 0.38 } },
   { src: 'ACTIVITES & ILLUSTRATIONS/IMG_6111.jpg', out: '/images/accueil/vie-coaching-la-villa.webp', max: 960, quality: 72, crop: { ratio: 3 / 2, x: 0.5, y: 0.36 } },
@@ -77,6 +82,10 @@ async function resolveSource(rel) {
 
 let failed = 0;
 for (const item of HOME_PHOTOS) {
+  if (item.replaced) {
+    console.log(`= ${item.out}  gardée (version retouchée du ${item.replaced}, hors dossier PHOTOS)`);
+    continue;
+  }
   try {
     const abs = await resolveSource(item.src);
     // Orientation EXIF appliquée d'abord : les dimensions qui suivent sont celles de l'image redressée.
