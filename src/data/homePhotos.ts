@@ -13,9 +13,10 @@ export type HomePhoto = {
 };
 
 export const HOME_PHOTOS = {
-  // n° 1 — haut de page (photo remise par Jérôme le 27/11/2026).
+  // n° 1 — haut de page (photo remise par Jérôme le 27/11/2026 ; remplacée le 30/11/2026 par sa version retouchée, 4:3, sans
+  // recadrage : le cadre change de rapport entre mobile et ordinateur).
   hero: {
-    src: "/images/accueil/hero-la-villa.webp", width: 1600, height: 900,
+    src: "/images/accueil/hero-la-villa.webp", width: 1448, height: 1086,
     alt: {
       fr: "La Villa, maison de coliving à Ville-la-Grand : la maison, le jardin et la piscine",
       en: "La Villa, coliving house in Ville-la-Grand: the house, the garden and the pool",
@@ -52,7 +53,7 @@ export const HOME_PHOTOS = {
     src: "/images/accueil/bande-sauna-air-hockey-lodge.webp", width: 1600, height: 1067,
     alt: { fr: "Le sauna et le air hockey du Lodge", en: "The sauna and the air hockey table at Le Lodge" },
   },
-  // n° 9 — section Avis (n'illustre aucun auteur cité).
+  // n° 9 — section Avis (n'illustre aucun auteur cité). Version retouchée remise par Jérôme le 30/11/2026.
   reviews: {
     src: "/images/accueil/avis-diner-piscine-la-villa.webp", width: 960, height: 960,
     alt: {
@@ -64,18 +65,19 @@ export const HOME_PHOTOS = {
 
 /** n° 10 à 15 — rangée de vie, dans l'ordre du §0.2. Les légendes du yoga et du coaching reprennent un fait déjà en ligne. */
 export const LIFE_ROW: readonly HomePhoto[] = [
+  // Soirée pizza et Tartiflette : versions retouchées remises par Jérôme le 30/11/2026 (même cadrage qu'avant).
   {
     src: "/images/accueil/vie-yoga-la-villa.webp", width: 960, height: 640,
     alt: { fr: "Cours de yoga dans le jardin de La Villa", en: "Yoga class in the garden at La Villa" },
     caption: { fr: "Le cours de yoga du mois", en: "The monthly yoga class" },
   },
   {
-    src: "/images/accueil/vie-soiree-pizza.webp", width: 939, height: 626,
+    src: "/images/accueil/vie-soiree-pizza.webp", width: 960, height: 640,
     alt: { fr: "Soirée pizza entre résidents", en: "Pizza night with residents" },
     caption: { fr: "Soirée pizza", en: "Pizza night" },
   },
   {
-    src: "/images/accueil/vie-tartiflette.webp", width: 960, height: 640,
+    src: "/images/accueil/vie-tartiflette.webp", width: 942, height: 628,
     alt: { fr: "Deux plats de tartiflette sur la table commune", en: "Two dishes of tartiflette on the shared table" },
     caption: { fr: "Tartiflette", en: "Tartiflette" },
   },

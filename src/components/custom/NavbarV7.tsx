@@ -14,6 +14,12 @@ import { OfferBanner } from "@/components/OfferBanner";
  * Navbar — stone palette, rounded-lg CTA, sticky with blur
  */
 
+/**
+ * Lien « Portail » / « Portal » du menu (ordinateur et mobile) : retiré le 30/11/2026 à la demande de Jérôme, qui le remettra
+ * plus tard. Pour le remettre : `true`. La route /portail et l'espace résident ne changent pas.
+ */
+const SHOW_PORTAL_LINK = false;
+
 export function NavbarV7() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -144,13 +150,15 @@ export function NavbarV7() {
               {language === "en" ? "FR" : "EN"}
             </LanguageSwitchLink>
 
-            {/* Portail */}
-            <LocalizedLink
-              to="/portail"
-              className="text-sm text-[#78716C] hover:text-[#1C1917] transition-all duration-300"
-            >
-              {language === "en" ? "Portal" : "Portail"}
-            </LocalizedLink>
+            {/* Portail (masqué depuis le 30/11/2026 : SHOW_PORTAL_LINK) */}
+            {SHOW_PORTAL_LINK && (
+              <LocalizedLink
+                to="/portail"
+                className="text-sm text-[#78716C] hover:text-[#1C1917] transition-all duration-300"
+              >
+                {language === "en" ? "Portal" : "Portail"}
+              </LocalizedLink>
+            )}
             {/* CTA Button */}
             <LocalizedLink
               to={applyTo}
@@ -192,13 +200,15 @@ export function NavbarV7() {
                   {link.label}
                 </LocalizedLink>
               ))}
-              <LocalizedLink
-                to="/portail"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="text-lg py-3 px-4 rounded-lg text-[#78716C] hover:text-[#1C1917]"
-              >
-                {language === "en" ? "Portal" : "Portail"}
-              </LocalizedLink>
+              {SHOW_PORTAL_LINK && (
+                <LocalizedLink
+                  to="/portail"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-lg py-3 px-4 rounded-lg text-[#78716C] hover:text-[#1C1917]"
+                >
+                  {language === "en" ? "Portal" : "Portail"}
+                </LocalizedLink>
+              )}
               <div className="flex items-center gap-4 pt-4 mt-4 border-t border-[#E7E5E4]">
                 <LanguageSwitchLink className="text-sm text-[#78716C] px-4">
                   {language === "en" ? "FR" : "EN"}
