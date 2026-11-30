@@ -370,13 +370,13 @@ html.lvc-offer-on #root > div > main > [data-home-section="hero"] > section.pt-2
 }
 
 /* (Lot 2a, 27/11/2026, version B §0.9) Haut de page de l'accueil : une seule grille à zones, une seule <img>.
-   Mobile et tablette (< 1024 px) : pastille, H1, photo, puis le reste du texte, empilés.
+   Mobile et tablette (< 1024 px) : pastille, accroche (30/11/2026), H1, photo, puis le reste du texte, empilés.
    Bureau : texte à gauche (≈ 46 %), photo à droite (≈ 54 %), centrées verticalement, écart de 56 px. */
 .lvc-hero-grid {
   font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "pill" "title" "photo" "body";
+  grid-template-areas: "pill" "hook" "title" "photo" "body";
   row-gap: 20px;
 }
 /* display: flex : pas de ligne de texte implicite autour de la pastille (inline-flex), sinon sa hauteur suit les métriques de
@@ -385,16 +385,41 @@ html.lvc-offer-on #root > div > main > [data-home-section="hero"] > section.pt-2
 .lvc-hero-title { grid-area: title; }
 .lvc-hero-photo { grid-area: photo; }
 .lvc-hero-body { grid-area: body; }
+/* (30/11/2026, brief « Accueil : une accroche au-dessus du titre », §0.3 et §0.4) Accroche entre la pastille et le H1, une
+   phrase par ligne (`white-space: nowrap` sur chacune, dans HeroV7.tsx). Mobile : clamp(24px, 7.8vw, 32px) ; dès 768 px :
+   48 px ; de 1024 à ~1260 px, la colonne de texte est plus étroite (416 px à 1024 px) : la plus grande taille qui tient sur
+   une ligne (décision de Jérôme du 30/11), 48 px au-delà. Écart accroche → H1 : 10 px sur mobile, 14 px dès 768 px (marge
+   négative du H1 qui retranche l'écart de la grille). */
+.lvc-hero-hook {
+  grid-area: hook;
+  margin: 0;
+  font-size: clamp(24px, 7.8vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.lvc-hero-title { margin-top: -10px; }
+/* (V4) Sous 768 px : les deux boutons avant le chapeau, à l'écran seulement (l'ordre du HTML ne change pas). */
+@media (max-width: 767px) {
+  .lvc-hero-body { display: flex; flex-direction: column; align-items: flex-start; }
+  .lvc-hero-ctas { order: -1; margin-top: 0; }
+  .lvc-hero-lead { margin-top: 20px; }
+}
+@media (min-width: 768px) {
+  .lvc-hero-hook { font-size: 48px; }
+  .lvc-hero-title { margin-top: -6px; }
+}
 @media (min-width: 1024px) {
   .lvc-hero-grid {
     grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
-    grid-template-areas: "pill photo" "title photo" "body photo";
-    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "pill photo" "hook photo" "title photo" "body photo";
+    grid-template-rows: auto auto auto 1fr;
     column-gap: 56px;
     row-gap: 22px;
     align-items: start;
   }
   .lvc-hero-photo { align-self: center; }
+  .lvc-hero-hook { font-size: min(48px, calc(4.16vw - 5px)); }
+  .lvc-hero-title { margin-top: -8px; }
 }
 
 /* (Lot 2a, 27/11/2026, §0.9 « Mouvement ») Apparition au défilement, une seule fois, sur les blocs [data-reveal] situés sous
