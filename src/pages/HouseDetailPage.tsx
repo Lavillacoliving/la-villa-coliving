@@ -205,6 +205,8 @@ function getHousesData(lang: string): Record<string, HouseData> {
         category: "exterior",
       },
       {
+        // (30/11/2026) Fichier remplacé par la version retouchée de la vue du jardin (même photo que le haut de l'accueil) :
+        // il sert aussi de couverture à 2 articles (image_url en base), mis à jour du même coup.
         src: "/images/la villa/exterior/La Villa-107.webp",
         alt: "La Villa terrace",
         category: "exterior",
